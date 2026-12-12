@@ -24,6 +24,24 @@ async function includePartials() {
   initNavToggle();
   const yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
+  initCallTracking();
+}
+
+function initCallTracking() {
+  if (typeof gtag !== "function") return;
+  gtag("config", "AW-18267275643/Ic7ICPjDycodEPuCwoZE", {
+    phone_conversion_number: "0421 070 260",
+    phone_conversion_callback: (formatted, mobile) => {
+      document.querySelectorAll('a[href^="tel:"]').forEach((link) => {
+        link.href = "tel:" + mobile;
+        link.childNodes.forEach((node) => {
+          if (node.nodeType === Node.TEXT_NODE) {
+            node.textContent = node.textContent.replace("0421 070 260", formatted);
+          }
+        });
+      });
+    }
+  });
 }
 
 function setActiveNavLink() {
@@ -67,6 +85,10 @@ function initEnquiryForm() {
 
       if (response.ok) {
         if (success) success.classList.add("visible");
+                if (typeof gtag === "function") 
+                  {
+                    gtag("event", "conversion", { send_to: "AW-18267275643/tr-HCP3CycodEPuCwoZE" });
+                  } 
         form.reset();
       } else {
         alert("Something went wrong sending your enquiry. Please try calling or emailing us directly.");
